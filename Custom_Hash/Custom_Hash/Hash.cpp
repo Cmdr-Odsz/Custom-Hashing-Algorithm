@@ -156,13 +156,13 @@ void Hash::calculation(vector<bitset<8>>& list, int it_num) {
 
 // Check set password with login attempt
 void Hash::check_password(vector<bitset<8>> list1, vector<bitset<8>> list2) {
-	correct = false;
+	int count = 0;
 	for (int x = 0; x < list1.size(); x++) {
 		if (list1.at(x) == list2.at(x)) {
-			correct = true;
+			count++;
 		}
 	}
-	if (correct) {
+	if (count == list1.size()) {
 		cout << endl;
 		cout << "Logging in..." << endl;
 	}
