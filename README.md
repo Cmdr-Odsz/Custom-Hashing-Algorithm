@@ -1,1 +1,1 @@
-This Custom Hash was developed for a first year university security project, to learn about hashing and why hashes must be heavily peer reviewed.
+This Custom Hash was developed to learn more about hashes, how they work, and the importance of not rolling your own crypto.
