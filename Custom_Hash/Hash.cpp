@@ -55,9 +55,8 @@ void Hash::hash(std::string key) {
 		bit_list[base_index + 3] ^= bk4;
 	}
 
-	// Call calculation to further scramble and display to print to the user 
+	// Call calculation to further scramble 
 	calculation(bit_list, iteration);
-	display(bit_list);
 }
 
 // Key padding
@@ -108,14 +107,6 @@ void Hash::avalanche(bitset<32>& block) {
 	block = bitset<32>(temp);
 }
 
-// Display hash in hexadecimal form
-void Hash::display(vector<bitset<8>>& list) {
-	for (bitset<8> byte : list)
-	{
-		std::cout << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(byte.to_ulong());
-	}
-}
-
 // Scramble each byte of the padded key
 void Hash::calculation(vector<bitset<8>>& list, int it_num) {
 	old_list = list;
@@ -145,24 +136,6 @@ void Hash::calculation(vector<bitset<8>>& list, int it_num) {
 		old_list = new_list;
 	}
 	list = new_list;
-}
-
-// Check set password with login attempt
-void Hash::check_password(vector<bitset<8>> list1, vector<bitset<8>> list2) {
-	int count = 0;
-	for (int x = 0; x < list1.size(); x++) {
-		if (list1.at(x) == list2.at(x)) {
-			count++;
-		}
-	}
-	if (count == list1.size()) {
-		std::cout << std::endl;
-		std::cout << "Logging in..." << std::endl;
-	}
-	else {
-		std::cout << std::endl;
-		std::cout << "Incorrect Password." << std::endl;
-	}
 }
 
 // Bit rotate left
