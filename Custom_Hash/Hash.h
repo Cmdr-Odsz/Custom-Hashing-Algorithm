@@ -4,7 +4,9 @@
 #include <vector>
 #include <string>
 #include <iomanip>
-using namespace std;
+using std::bitset;
+using std::string;
+using std::vector;
 
 #pragma once
 class Hash
@@ -17,13 +19,11 @@ public:
 	// 32 bit blocks
 	bitset<32> block;
 	bitset<32> last_block;
-	// Current and old bit list and storage
+	// Current and old bit list
 	vector<bitset<8>> bit_list;
 	vector<bitset<8>> old_list;
-	vector<bitset<8>> check_list;
-	// Iteration value and bool password check
+	// Iteration value 
 	int iteration;
-	bool correct;
 
 	// Constructor, deconstructor, setter and functions
 	Hash();

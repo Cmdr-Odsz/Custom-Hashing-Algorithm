@@ -7,7 +7,6 @@ Hash::Hash() {
 	block = 0;
 	last_block = 0;
 	iteration = 0;
-	correct = false;
 }
 
 // Deconstructor
@@ -20,7 +19,7 @@ void Hash::set_it(int i) {
 }
 
 // Hash function
-void Hash::hash(string key) {
+void Hash::hash(std::string key) {
 	// Fill bitlist with 0, clear variables
 	bit_list.assign(h_length, bitset<8>(0));
 	block.reset();
@@ -59,7 +58,6 @@ void Hash::hash(string key) {
 	// Call calculation to further scramble and display to print to the user 
 	calculation(bit_list, iteration);
 	display(bit_list);
-	check_list = bit_list;
 }
 
 // Key padding
@@ -114,7 +112,7 @@ void Hash::avalanche(bitset<32>& block) {
 void Hash::display(vector<bitset<8>>& list) {
 	for (bitset<8> byte : list)
 	{
-		cout << hex << setw(2) << setfill('0') << static_cast<int>(byte.to_ulong());
+		std::cout << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(byte.to_ulong());
 	}
 }
 
@@ -158,12 +156,12 @@ void Hash::check_password(vector<bitset<8>> list1, vector<bitset<8>> list2) {
 		}
 	}
 	if (count == list1.size()) {
-		cout << endl;
-		cout << "Logging in..." << endl;
+		std::cout << std::endl;
+		std::cout << "Logging in..." << std::endl;
 	}
 	else {
-		cout << endl;
-		cout << "Incorrect Password." << endl;
+		std::cout << std::endl;
+		std::cout << "Incorrect Password." << std::endl;
 	}
 }
 
