@@ -37,11 +37,6 @@ public:
 	void display(vector<bitset<8>>& list);
 	void calculation(vector<bitset<8>>& list, int it_num);
 	void check_password(vector<bitset<8>> list1, vector<bitset<8>> list2);
-	// Operation functions
-	void twiddle_left(bitset<8>& key);
+	// Operation function
 	void rotate_left(bitset<8>& key);
-	void dynamic_left(bitset<8>& key, int rotate);
-	void twiddle_right(bitset<8>& key);
-	void rotate_right(bitset<8>& key);
-	void dynamic_right(bitset<8>& key, int rotate);
 };

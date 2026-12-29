@@ -21,8 +21,8 @@ void Hash::set_it(int i) {
 
 // Hash function
 void Hash::hash(string key) {
-	// Clear vector and variables
-	bit_list.clear();
+	// Fill bitlist with 0, clear variables
+	bit_list.assign(h_length, bitset<8>(0));
 	block.reset();
 	last_block.reset();
 
@@ -30,7 +30,7 @@ void Hash::hash(string key) {
 	padding(key);
 
 	// Make blocks of 32 bits
-	for (int x = 0; x < key.size(); x = x + 4) {
+	for (size_t x = 0; x < key.size(); x = x + 4) {
 		bitset<8> bit_key1(key.at(x));
 		bitset<8> bit_key2(key.at(x + 1));
 		bitset<8> bit_key3(key.at(x + 2));
@@ -49,10 +49,11 @@ void Hash::hash(string key) {
 		bitset<8> bk4((block).to_ulong() & 0xFF);
 
 		// Add 8 bit blocks to list
-		bit_list.push_back(bk1);
-		bit_list.push_back(bk2);
-		bit_list.push_back(bk3);
-		bit_list.push_back(bk4);
+		size_t base_index = x % h_length;
+		bit_list[base_index] ^= bk1;
+		bit_list[base_index + 1] ^= bk2;
+		bit_list[base_index + 2] ^= bk3;
+		bit_list[base_index + 3] ^= bk4;
 	}
 
 	// Call calculation to further scramble and display to print to the user 
@@ -63,19 +64,13 @@ void Hash::hash(string key) {
 
 // Key padding
 void Hash::padding(string& key) {
-	// Padding in a similar method to the SHA system
-	// Add "1" to the end of the og key, continue with "0", then add the original key length to the end, making sure it is 32 bytes long
-	if (key.length() < h_length) {
-		// Store key length in bits
-		size_t k_length_bits = key.length() * 8;
-		// Add "1" to the end of the original key
-		key.push_back(0x01);
-		// Add "0" till the start of the field length is reached
-		while (key.length() < (h_length - field_length)) {
-			key.push_back(0x00);
-		}
-		key_length(key, field_length, k_length_bits);
-	}
+	// Add "1" to the end of the og key, continue with "0", then add the original key length to the end, making sure it is 32 bytes long then store key length in bits
+	size_t k_length_bits = key.length() * 8;
+	// Add "1" to the end of the original key
+	key.push_back(0x01);
+	// Add "0" till the start of the field length is reached
+	while ((key.length() % h_length) != (h_length - field_length)) { key.push_back(0x00); }
+	key_length(key, field_length, k_length_bits);
 }
 
 // Append key length
@@ -136,18 +131,18 @@ void Hash::calculation(vector<bitset<8>>& list, int it_num) {
 			new_list.at(x) = bitset<8>(temp);
 		}
 		for (int x = 0; x < old_list.size(); x++) {
-			new_list.at(x) ^= old_list.at((x + 1) % 32);
+			new_list.at(x) ^= old_list.at((x + 1) % old_list.size());
 			rotate_left(new_list.at(x));
 		}
 		for (int x = 0; x < old_list.size(); x++) {
 			uint8_t temp = new_list.at(x).to_ulong();
 			temp = (temp * 17) & 0xFF;
 			new_list.at(x) = bitset<8>(temp);
-			new_list.at(x) ^= old_list.at((x + 7) % 32);
+			new_list.at(x) ^= old_list.at((x + 7) % old_list.size());
 		}
 		for (int x = 0; x < old_list.size(); x++) {
-			new_list.at(x) ^= old_list.at((x + 5) % 32);
-			new_list.at(x) ^= old_list.at((x + 19) % 32);
+			new_list.at(x) ^= old_list.at((x + 5) % old_list.size());
+			new_list.at(x) ^= old_list.at((x + 19) % old_list.size());
 		}
 		old_list = new_list;
 	}
@@ -172,38 +167,8 @@ void Hash::check_password(vector<bitset<8>> list1, vector<bitset<8>> list2) {
 	}
 }
 
-// Bit twiddle left
-void Hash::twiddle_left(bitset<8>& key) {
-	bitset<8> temp = key << 2;
-	key = temp;
-}
-
 // Bit rotate left
 void Hash::rotate_left(bitset<8>& key) {
-	bitset<8> temp = (key << 1) | (key >> (32 - 1));
-	key = temp;
-}
-
-// Dynamic bit rotate left
-void Hash::dynamic_left(bitset<8>& key, int rotate) {
-	bitset<8> temp = (key << rotate) | (key >> (32 - rotate));
-	key = temp;
-}
-
-// Bit twiddle right
-void Hash::twiddle_right(bitset<8>& key) {
-	bitset<8> temp = key >> 2;
-	key = temp;
-}
-
-// Bit rotate right
-void Hash::rotate_right(bitset<8>& key) {
-	bitset<8> temp = (key >> 1) | (key << (32 - 1));
-	key = temp;
-}
-
-// Dynamic bit rotate right
-void Hash::dynamic_right(bitset<8>& key, int rotate) {
-	bitset<8> temp = (key >> rotate) | (key << (32 - rotate));
+	bitset<8> temp = (key << 1) | (key >> (8 - 1));
 	key = temp;
 }
